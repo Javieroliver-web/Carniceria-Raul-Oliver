@@ -198,13 +198,13 @@ export function Hero() {
       {/* Scroll indicator */}
       <a
         href="#productos"
+        className="scroll-hint"
         style={{
           position: 'absolute',
           bottom: '2.5rem',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 3,
-          display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: '0.4rem',

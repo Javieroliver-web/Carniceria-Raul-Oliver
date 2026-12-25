@@ -49,10 +49,37 @@ export const openingHours: Record<number, Interval[]> = {
 export const schedule = [
   { day: 'Lunes – Viernes', hours: '9:00 – 14:00 / 17:00 – 20:30' },
   { day: 'Sábados', hours: '9:00 – 14:30' },
-  { day: 'Domingos', hours: 'Cerrado' },
+  { day: 'Domingos y festivos', hours: 'Cerrado' },
 ];
 
+/**
+ * Días en que la tienda no abre, además de los domingos. Es la misma lista que
+ * `festivos.json` del gestor de pedidos: si cambia una, cambia la otra. Para
+ * vacaciones o un cierre puntual, añade aquí la fecha y el motivo (se enseña).
+ * Fuentes: BOJA, Decreto 101/2025 y Resolución de 6/10/2025 (2026) y Decreto
+ * 84/2026 (Andalucía 2027). Faltan las dos fiestas locales de 2027.
+ */
+export const festivos: Record<string, string> = {
+  '2026-12-07': 'Día de la Constitución',
+  '2026-12-08': 'Inmaculada Concepción',
+  '2026-12-25': 'Navidad',
+
+  '2027-01-01': 'Año Nuevo',
+  '2027-01-06': 'Día de Reyes',
+  '2027-03-01': 'Día de Andalucía',
+  '2027-03-25': 'Jueves Santo',
+  '2027-03-26': 'Viernes Santo',
+  '2027-05-01': 'Fiesta del Trabajo',
+  '2027-08-16': 'Asunción de la Virgen',
+  '2027-10-12': 'Fiesta Nacional de España',
+  '2027-11-01': 'Todos los Santos',
+  '2027-12-06': 'Día de la Constitución',
+  '2027-12-08': 'Inmaculada Concepción',
+  '2027-12-25': 'Navidad',
+};
+
 const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const toMinutes = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -62,48 +89,59 @@ const toMinutes = (hhmm: string) => {
 const pretty = (hhmm: string) => hhmm.replace(/^0/, '');
 
 /**
- * Hora actual en Lora del Río, independientemente de la zona horaria del
+ * Día y hora actuales en Lora del Río, independientemente de la zona horaria del
  * visitante (un cliente mirando la web desde el extranjero vería mal el estado).
  */
 function nowInMadrid(now: Date) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Madrid',
-    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).formatToParts(now);
 
   const get = (type: string) => parts.find(p => p.type === type)?.value ?? '';
-  const weekdays: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
   return {
-    day: weekdays[get('weekday')] ?? now.getDay(),
+    date: `${get('year')}-${get('month')}-${get('day')}`,
     minutes: (Number(get('hour')) % 24) * 60 + Number(get('minute')),
   };
 }
 
+/** Fecha (AAAA-MM-DD) `days` días después, con su día de la semana. */
+function dayAfter(date: string, days: number) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return { date: d.toISOString().slice(0, 10), weekday: d.getUTCDay(), day: d.getUTCDate(), month: d.getUTCMonth() };
+}
+
 export type OpenState = { open: boolean; label: string };
 
-/** Estado de apertura ("Abierto ahora", "Cerrado · abre el lunes a las 9:00"). */
-export function getOpenState(now: Date = new Date()): OpenState {
-  const { day, minutes } = nowInMadrid(now);
+/** Estado de apertura ("Abierto ahora", "Cerrado · abre el lunes a las 9:00"), contando los festivos. */
+export function getOpenState(now: Date = new Date(), closedDays: Record<string, string> = festivos): OpenState {
+  const { date, minutes } = nowInMadrid(now);
+  const reason = closedDays[date];
+  const closed = reason ? `Cerrado hoy: ${reason}` : 'Cerrado';
 
-  for (const slot of openingHours[day] ?? []) {
-    if (minutes >= toMinutes(slot.open) && minutes < toMinutes(slot.close)) {
-      return { open: true, label: `Abierto ahora · cierra a las ${pretty(slot.close)}` };
-    }
-  }
+  // Hoy, y si no, la siguiente apertura (dos meses bastan para las vacaciones más largas).
+  for (let offset = 0; offset < 60; offset++) {
+    const next = dayAfter(date, offset);
+    if (closedDays[next.date]) continue;
 
-  // Siguiente apertura: hoy más tarde o en alguno de los próximos 7 días.
-  for (let offset = 0; offset < 8; offset++) {
-    const d = (day + offset) % 7;
-    for (const slot of openingHours[d] ?? []) {
-      if (offset > 0 || minutes < toMinutes(slot.open)) {
-        const when =
-          offset === 0 ? 'hoy' : offset === 1 ? 'mañana' : `el ${DAY_NAMES[d]}`;
-        return { open: false, label: `Cerrado · abre ${when} a las ${pretty(slot.open)}` };
+    for (const slot of openingHours[next.weekday] ?? []) {
+      if (offset === 0 && minutes >= toMinutes(slot.open)) {
+        if (minutes < toMinutes(slot.close)) {
+          return { open: true, label: `Abierto ahora · cierra a las ${pretty(slot.close)}` };
+        }
+        continue;
       }
+      const weekday = `el ${DAY_NAMES[next.weekday]}`;
+      const when =
+        offset === 0 ? 'hoy' : offset === 1 ? 'mañana' : offset < 7 ? weekday : `${weekday} ${next.day} de ${MONTH_NAMES[next.month]}`;
+      return { open: false, label: `${closed} · abre ${when} a las ${pretty(slot.open)}` };
     }
   }
 

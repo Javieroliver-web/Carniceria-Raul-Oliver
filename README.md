@@ -17,6 +17,9 @@ React + Vite, una sola página estática, desplegada en GitHub Pages.
 
 - **Teléfono, dirección, email, horario y redes** → `src/app/data/business.ts`
   (el horario del JSON-LD de `index.html` debe mantenerse en sintonía).
+- **Festivos, vacaciones y cierres** → `festivos`, en el mismo archivo. Con eso el
+  cartel de «Abierto ahora» no se equivoca. Es la misma lista que `festivos.json`
+  del gestor de pedidos.
 - **Fotos** → se sustituye el original en `src/imports/` y se ejecuta `npm run images`.
   El script escribe los `.webp` que consumen los componentes en `src/assets/` y los
   iconos y la imagen para compartir en `public/`.

@@ -11,6 +11,7 @@
   --color-red-light:#e74c3c;
   --color-gold:     #c8973a;
   --color-gold-light:#e8b84b;
+  --color-gold-dark:#8a6420;
   --color-cream:    #faf8f4;
   --color-white:    #ffffff;
   --color-gray-100: #f5f5f0;
@@ -142,6 +143,12 @@ h1, h2, h3, h4 {
   background: var(--color-gold);
 }
 
+/* ─── Flecha «Descubrir» de la portada ───────── */
+.scroll-hint { display: flex; }
+@media (max-width: 768px) {
+  .scroll-hint { display: none; } /* en el móvil caía encima de los datos */
+}
+
 /* ─── Section label ──────────────────────────── */
 .section-label {
   font-family: var(--font-body);
@@ -149,6 +156,9 @@ h1, h2, h3, h4 {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  color: var(--color-gold-dark); /* sobre claro, el dorado normal no se lee (2,5 a 1) */
+}
+.section-label.on-dark {
   color: var(--color-gold);
 }
 

@@ -48,7 +48,7 @@ export function Features() {
 
         {/* Header */}
         <div className="reveal" style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-          <span className="section-label">Por qué elegirnos</span>
+          <span className="section-label on-dark">Por qué elegirnos</span>
           <h2 style={{
             fontFamily: 'var(--font-heading)',
             fontSize: 'clamp(2rem, 3.5vw, 2.8rem)',
