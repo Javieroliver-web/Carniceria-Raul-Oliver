@@ -56,8 +56,8 @@ export const schedule = [
  * Días en que la tienda no abre, además de los domingos. Es la misma lista que
  * `festivos.json` del gestor de pedidos: si cambia una, cambia la otra. Para
  * vacaciones o un cierre puntual, añade aquí la fecha y el motivo (se enseña).
- * Fuentes: BOJA, Decreto 101/2025 y Resolución de 6/10/2025 (2026) y Decreto
- * 84/2026 (Andalucía 2027). Faltan las dos fiestas locales de 2027.
+ * Fuentes: BOJA, Decreto 101/2025 y Resolución de 6/10/2025 (2026), Decreto
+ * 84/2026 (Andalucía 2027) y BOJA 210 de 29/10/2026 (locales de 2027).
  */
 export const festivos: Record<string, string> = {
   '2026-12-07': 'Día de la Constitución',
@@ -70,7 +70,9 @@ export const festivos: Record<string, string> = {
   '2027-03-25': 'Jueves Santo',
   '2027-03-26': 'Viernes Santo',
   '2027-05-01': 'Fiesta del Trabajo',
+  '2027-05-27': 'Fiesta local de Lora del Río',
   '2027-08-16': 'Asunción de la Virgen',
+  '2027-09-08': 'Fiesta local de Lora del Río',
   '2027-10-12': 'Fiesta Nacional de España',
   '2027-11-01': 'Todos los Santos',
   '2027-12-06': 'Día de la Constitución',
